@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026학년도 사하중학교 교육계획 수립 설문조사</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .scale-radio:checked + label { background-color: #2563EB; color: white; border-color: #2563EB; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+
+    <div class="max-w-4xl mx-auto min-h-screen bg-white shadow-xl">
+        <!-- 헤더 -->
+        <header class="bg-blue-600 text-white p-8 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">2026학년도 교육계획 수립을 위한 설문조사</h1>
+            <p class="text-blue-100">사하중학교 교육가족 여러분의 소중한 의견을 들려주세요.</p>
+        </header>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="p-6 md:p-10">
+            
+            <!-- 1. 대상 선택 -->
+            <div id="step-role" class="space-y-6">
+                <div class="text-center mb-8">
+                    <h2 class="text-xl font-bold text-gray-800">참여 대상을 선택해주세요</h2>
+                    <div class="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button onclick="selectRole('teacher')" class="group p-8 border-2 border-gray-100 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 text-center">
+                        <div class="text-5xl mb-4 group-hover:scale-110 transition-transform">🧑‍🏫</div>
+                        <h3 class="text-lg font-bold text-gray-700 group-hover:text-blue-700">교사</h3>
+                    </button>
+                    <button onclick="selectRole('student')" class="group p-8 border-2 border-gray-100 rounded-2xl hover:border-green-500 hover:bg-green-50 transition-all duration-300 text-center">
+                        <div class="text-5xl mb-4 group-hover:scale-110 transition-transform">🧑‍🎓</div>
+                        <h3 class="text-lg font-bold text-gray-700 group-hover:text-green-700">학생</h3>
+                    </button>
+                    <button onclick="selectRole('parent')" class="group p-8 border-2 border-gray-100 rounded-2xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-300 text-center">
+                        <div class="text-5xl mb-4 group-hover:scale-110 transition-transform">👨‍👩‍👧‍👦</div>
+                        <h3 class="text-lg font-bold text-gray-700 group-hover:text-purple-700">보호자</h3>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. 설문 폼 -->
+            <div id="step-form" class="hidden">
+                <div class="flex justify-between items-center mb-8 pb-4 border-b">
+                    <h2 id="form-title" class="text-xl font-bold text-gray-800">설문조사</h2>
+                    <button onclick="location.reload()" class="text-gray-400 hover:text-gray-600 text-sm flex items-center gap-1">
+                        <span>✕</span> 나가기
+                    </button>
+                </div>
+
+                <form id="surveyForm" onsubmit="submitSurvey(event)" class="space-y-10">
+                    <div id="questions-area" class="space-y-8"></div>
+
+                    <div class="pt-8 border-t">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl text-lg shadow-lg transition-transform active:scale-95">
+                            제출하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 3. 로딩 및 완료 화면 -->
+            <div id="loading-overlay" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+                <div class="bg-white p-8 rounded-2xl shadow-2xl text-center">
+                    <div class="animate-spin w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full mx-auto mb-4"></div>
+                    <p class="text-lg font-bold text-gray-700">제출 중입니다...</p>
+                </div>
+            </div>
+
+            <div id="step-success" class="hidden text-center py-20">
+                <div class="text-6xl mb-6">✅</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">설문이 완료되었습니다</h2>
+                <p class="text-gray-500 mb-8">소중한 의견 감사합니다.</p>
+                <button onclick="location.reload()" class="bg-gray-800 text-white px-8 py-3 rounded-lg hover:bg-gray-900">처음으로 돌아가기</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // *** 중요: 배포한 앱스스크립트(Web App) URL을 여기에 입력하세요 ***
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw6sgh2GBDKy1TZIWdc-j9WQxynaXARTTIwk5JozgUC3vKMvk8XEATkLA3Gw0iBzaUK/exec"; 
+
+        let currentRole = "";
+
+        // 질문 데이터 (PDF 기반 실제 내용)
+        const surveyData = {
+            teacher: [
+                { type: "section", title: "Ⅰ. 2025학년도 교육활동 평가" },
+                { id: "1. (교육과정)", text: "2022개정[1학년]/2015개정[2,3학년] 교육과정에 따라 수업일수 및 시수를 확보함은 물론 각종 교육활동이 효과적으로 운영되고 있다.", type: "scale" },
+                { id: "2-1. (특색사업)", text: "'함께 읽고 모두다 꿈꾸다' 특색사업(문학 콘서트, 북큐레이션, 독서토론 등) 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "2-2. (중점사업)", text: "'함께하는 세상, 연결된 우리' 중점사업(생명존중프로그램, 자아존중감 향상) 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "2-3. (자율사업-학습공동체)", text: "각 공동체별로 이루어지는 '학교 내 전문적 학습공동체' 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "2-4. (자율사업-학생자치)", text: "'소통과 참여의 학생 자치 활동'(미니콘서트, 시험 응원 등) 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "2-5. (자율사업-언어순화)", text: "'학교언어순화운동'(욕설 줄이기, 바른말 고운말 등) 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "2-6. (자율사업-사제동행)", text: "'아름다운 동행, 선생님과 우리'(사제동행 체육행사 등) 운영에 대한 만족도가 높다.", type: "scale" },
+                { id: "3. (학력신장)", text: "기초학력 보장, 두드림학교, 학습도움닫기 등 학력 신장 활동과 멘토링이 실질적으로 도움이 되고 있다.", type: "scale" },
+                { id: "4. (자유학기제)", text: "1학년 자유학기제가 취지에 맞게 구성되었으며 내실 있게 운영되고 있다.", type: "scale" },
+                { id: "5. (수업개선)", text: "동료 장학, 수업나눔 협의회를 통한 수업개선활동이 교과 교육활동에 도움이 된다.", type: "scale" },
+                { id: "6. (평가)", text: "지필평가, 수행평가의 내용, 방법, 시기 등이 적정하다.", type: "scale" },
+                { id: "7. (교과교실)", text: "교과교실(수학, 영어, 과학, 음악, 미술실 등)이 교과 전문성 신장을 위해 적극 활용되고 있다.", type: "scale" },
+                { id: "8. (생활지도)", text: "생활지도 및 인성지도가 일관되고 바람직한 학생 행동변화를 위해 이루어지고 있다.", type: "scale" },
+                { id: "9. (안전교육)", text: "다양한 체험활동(체육행사, 현장체험 등)이 안전하고 내실 있게 이루어지고 있다.", type: "scale" },
+                { id: "10. (건강보건)", text: "보건위생교육, 체력단련교육 등 보건교육이 충실하게 이루어지고 있다.", type: "scale" },
+                { id: "11. (학생자치)", text: "학생회 등 민주적 의사결정 과정을 통해 학생 의견이 수렴되고 활발히 운영되고 있다.", type: "scale" },
+                { id: "12. (방과후학교)", text: "방과후학교가 사교육비 경감 및 학력/특기 신장에 기여하고 있다.", type: "scale" },
+                { id: "13. (독서교육)", text: "도서관 활용 수업, 독서동아리 등 독서력 신장 활동이 활발하다.", type: "scale" },
+                { id: "14. (진로상담)", text: "진로교육활동과 위클래스의 상담 활동이 도움이 되고 있다.", type: "scale" },
+                { id: "15. (인성교육)", text: "욕설 줄이기, 칭찬하기 등의 인성교육이 효율적이다.", type: "scale" },
+                { id: "16. (문화예술)", text: "1인 1악기, 미니콘서트 등 문화예술 교육에 대한 만족도가 높다.", type: "scale" },
+                { id: "17. (급식)", text: "학교 급식이 안전하고 위생적이며 만족도가 높다.", type: "scale" },
+                { id: "18. (학교문화)", text: "주요 의사 결정 과정에 교직원 참여도가 높고 의견이 잘 반영된다.", type: "scale" },
+                { id: "19. (학교홍보)", text: "가정통신문 등을 통해 보호자께 안내되고 의견 수렴이 잘 이루어지고 있다.", type: "scale" },
+
+                { type: "section", title: "Ⅱ. 2026학년도 교육계획 수립" },
+                { id: "1. 창의적체험활동 중점", text: "창의적 체험활동 운영 시 가장 중점을 두고 운영해야 할 부분은?", type: "radio", options: ["① 자율활동", "② 동아리활동-일반", "③ 동아리활동-예술/스포츠", "④ 봉사활동", "⑤ 진로활동"] },
+                { id: "2. 동아리 운영형태", text: "동아리활동은 어떤 형태로 운영하기를 바랍니까?", type: "radio", options: ["① 격주 1시간 운영", "② 월 2시간 단위 운영", "③ 월 3시간 운영", "④ 기타"] },
+                { id: "3. 교육활동 중점영역", text: "선생님의 교육활동 중에서 가장 중점을 두는 영역은?", type: "radio", options: ["① 기본 학습태도 훈련", "② 교과 지도", "③ 생활지도", "④ 인성교육", "⑤ 특기적성 교육", "⑥ 기타"] },
+                { id: "4. 교육활동 애로사항", text: "우리 학교에서 교육 활동을 하기에 가장 어려운 부분은?", type: "radio", options: ["① 학생들의 기본학습/생활태도 부족", "② 제반 시설 여건 부족", "③ 업무 부담", "④ 교사의 의지 부족", "⑤ 보호자의 이해 부족", "⑥ 기타"] },
+                { id: "5. 전문성 신장활동", text: "수업 개선에 가장 도움이 되는 전문성 신장 활동은?", type: "radio", options: ["① 각종 연수 참여", "② 수업공개 촬영 및 분석", "③ 동료 장학", "④ 교과 연구회 및 동아리", "⑤ 기타"] },
+                { id: "6. 생활지도 최우선과제", text: "생활지도에서 가장 먼저 실천해야 될 과제는?", type: "radio", options: ["① 교칙 준수", "② 예의바른 행동", "③ 언어 순화", "④ 실내 정숙", "⑤ 배려하는 마음", "⑥ 기타"] },
+                { id: "7. 학교폭력 대책", text: "학교폭력 근절을 위한 가장 시급한 대책은?", type: "radio", options: ["① 유해 환경 정화", "② 교사 순회 지도", "③ 체계적 인성 교육", "④ 엄벌 및 전학조치", "⑤ 담임 책임 지도", "⑥ 스포츠활동 확대", "⑦ 기타"] },
+                { id: "8. 방과후 활성화", text: "방과후학교 활성화를 위해 개선되어야 할 부분은?", type: "radio", options: ["① 학생들의 인식부족", "② 학교의 여건", "③ 보호자의 사교육 선호", "④ 교사의 참여 부족", "⑤ 기타"] },
+                { id: "9. 방과후 내용", text: "방과후학교 교육이 어떤 내용으로 이루어져야 합니까?", type: "radio", options: ["① 교과 성적 향상", "② 소질이나 특기 신장", "③ 영재교육", "④ 기타"] },
+                { id: "10. 업무경감", text: "교원 업무 경감을 위해 우선 실시해야 하는 것은?", type: "radio", options: ["① 행정 업무 간소화", "② 문서 관리 효율화", "③ 업무의 효율적 배분", "④ 인력 충원", "⑤ 기타"] },
+                { id: "11. 인사관리", text: "인사자문위원회, 업무분장 등 인사관리가 잘 운영되고 있습니까?", type: "radio", options: ["① 매우 그렇다", "② 약간 그렇다", "③ 보통이다", "④ 별로 그렇지 않다", "⑤ 전혀 그렇지 않다"] },
+                { id: "12. 예산편성", text: "예산은 민주적이고 투명하게 편성/집행되고 있습니까?", type: "radio", options: ["① 매우 그렇다", "② 약간 그렇다", "③ 보통이다", "④ 별로 그렇지 않다", "⑤ 전혀 그렇지 않다"] },
+                { id: "13. 건의사항", text: "2026학년도에 추진하기를 원하는 사업 또는 건의사항", type: "text" }
+            ],
+            
+            student: [
+                { type: "section", title: "Ⅰ. 2025학년도 교육활동 평가" },
+                { id: "1. (교사의 노력)", text: "선생님들의 수업 준비 및 노력에 대해 만족한다.", type: "scale" },
+                { id: "2. (학력신장)", text: "방과후 프로그램, 교과교실 활용 등이 학력신장에 도움이 된다.", type: "scale" },
+                { id: "3. (학습지원)", text: "부산학력향상지원시스템(BASS) 등을 통한 진단과 지원이 충실하다.", type: "scale" },
+                { id: "4. (수업개선)", text: "선생님들의 공개수업은 수업 개선에 도움이 된다.", type: "scale" },
+                { id: "5. (평가)", text: "지필/수행평가의 내용, 시기, 분량 등이 적절하다.", type: "scale" },
+                { id: "6. (체험활동)", text: "현장체험, 동아리, 학예제 등이 알차게 운영되고 있다.", type: "scale" },
+                { id: "7. (생활지도)", text: "생활지도(교문, 용의복장, 학폭예방 등)가 일관되게 이루어진다.", type: "scale" },
+                { id: "8. (건강보건)", text: "건강검진, 보건교육 등 학교의 노력에 만족한다.", type: "scale" },
+                { id: "9. (학생복지)", text: "학교 복지실 운영 및 교육복지 사업이 도움이 된다.", type: "scale" },
+                { id: "10. (학생자치)", text: "학생회 활동이 소통과 민주적 문화 형성에 도움이 된다.", type: "scale" },
+                { id: "11. (방과후학교)", text: "방과후학교가 사교육비 경감 및 특기 신장에 기여한다.", type: "scale" },
+                { id: "12. (독서교육)", text: "다양한 독서 행사와 학교의 노력이 독서능력 신장에 도움이 된다.", type: "scale" },
+                { id: "13. (진로교육)", text: "진로체험, 진로상담 등이 진로탐색에 도움이 되고 있다.", type: "scale" },
+                { id: "14. (인성교육)", text: "욕설 줄이기, 칭찬하기 등의 인성교육이 효율적이다.", type: "scale" },
+                { id: "15. (문화예술)", text: "1인 1악기, 버스킹 등 문화예술 교육 만족도가 높다.", type: "scale" },
+                { id: "16. (급식)", text: "학교 급식이 안전하고 위생적이며 만족도가 높다.", type: "scale" },
+                { id: "17. (학교홍보)", text: "가정통신문, SMS 등이 학교 소식을 알리는 데 도움이 된다.", type: "scale" },
+
+                { type: "section", title: "Ⅱ. 2026학년도 교육계획 수립" },
+                { id: "1. 자부심", text: "우리 학교에 대해 자부심을 가지는 점은?", type: "radio", options: ["① 참신한 교육활동", "② 좋은 시설/환경", "③ 바른 생활태도", "④ 친절한 행정업무", "⑤ 기타"] },
+                { id: "2. 바라는 분야", text: "학교에서 더 관심을 가져주길 바라는 분야는?", type: "radio", options: ["① 교과교육", "② 생활/인성지도", "③ 특기적성", "④ 진로교육", "⑤ 독서교육", "⑥ 체력신장", "⑦ 예술문화", "⑧ 기타"] },
+                { id: "3. 선택과목", text: "새롭게 배우고 싶은 선택 과목은?", type: "radio", options: ["① 보건", "② 시사토론", "③ 과제탐구", "④ 환경", "⑤ 생활외국어"] },
+                { id: "4. 학력향상 요청", text: "학력향상을 위해 학교에 바라는 점은?", type: "radio", options: ["① 수업 질 향상", "② 방과후 확대", "③ 외부강사 수업 확대", "④ 관련 대회 확대", "⑤ 동아리 운영", "⑥ 기타"] },
+                { id: "5. 선호 프로그램", text: "학력향상 프로젝트 중 가장 좋은 프로그램은?", type: "radio", options: ["① 학력신장 프로젝트", "② 멘토링", "③ 학습포트폴리오", "④ 플래너/복습공책", "⑤ 교과 대회", "⑥ 기타"] },
+                { id: "6. 생활지도 과제", text: "생활지도에서 가장 중요하게 실천해야 될 과제는?", type: "radio", options: ["① 교칙 준수", "② 예의바른 행동", "③ 언어 순화", "④ 실내 정숙", "⑤ 배려하는 마음", "⑥ 기타"] },
+                { id: "7. 학폭 대책", text: "학교폭력 근절을 위해 시급한 대책은?", type: "radio", options: ["① 유해 환경 정화", "② 순회 지도", "③ 체계적 인성 교육", "④ 엄벌 및 조치", "⑤ 상담 운영", "⑥ 스포츠 확대", "⑦ 친구 간 대화법", "⑧ 또래상담", "⑨ 기타"] },
+                { id: "8. 의견 반영", text: "학생 의견이 학교 교육활동에 잘 반영되고 있습니까?", type: "radio", options: ["① 매우 그렇다", "② 약간 그렇다", "③ 보통이다", "④ 별로 그렇지 않다", "⑤ 전혀 그렇지 않다"] },
+                { id: "9. 방과후 참여여부", text: "방과후학교 프로그램에 참여한 경험이 있습니까?", type: "radio", options: ["① 예", "② 아니오"] },
+                { id: "9-1. 미참여 이유", text: "(참여하지 않았다면) 그 이유는 무엇입니까?", type: "radio", options: ["① 강의 불만족", "② 학원 시간", "③ 원하는 반 없음", "④ 원하지 않음", "⑤ 기타", "해당없음"] },
+                { id: "10. 방과후 중점", text: "방과후학교 중점을 두기 원하는 것은?", type: "radio", options: ["① 교과 관련", "② 어학", "③ 자격증", "④ 특기적성", "⑤ 스포츠", "⑥ 기타"] },
+                { id: "11. 독서량", text: "1년에 책을 대략 몇 권 읽습니까?", type: "radio", options: ["① 거의 안 읽음", "② 1~2권", "③ 3~4권", "④ 5~9권", "⑤ 10권 이상"] },
+                { id: "12. 독서 행사", text: "독서교육 활성화를 위해 열렸으면 하는 행사는?", type: "text" },
+                { id: "13. 건의사항", text: "우리 학교의 자랑거리 또는 건의사항", type: "text" }
+            ],
+
+            parent: [
+                { type: "section", title: "Ⅰ. 2025학년도 교육활동 평가" },
+                { id: "1. (교육과정)", text: "학교 교육과정 운영 전반에 만족한다.", type: "scale" },
+                { id: "2. (학부모참여)", text: "학교설명회, 수업공개 등이 학교를 신뢰하는 계기가 된다.", type: "scale" },
+                { id: "3. (교사의 노력)", text: "선생님들의 수업 노력에 대해 만족한다.", type: "scale" },
+                { id: "4. (학력신장)", text: "두드림학교 등 학력신장 프로그램이 도움이 된다.", type: "scale" },
+                { id: "5. (수업개선)", text: "공개수업은 수업 개선에 도움이 된다.", type: "scale" },
+                { id: "6. (평가)", text: "수행평가 및 고사 관리가 투명하고 공정하다.", type: "scale" },
+                { id: "7. (생활지도)", text: "생활지도 및 인성지도가 일관되게 이루어지고 있다.", type: "scale" },
+                { id: "8. (안전교육)", text: "다양한 체험활동이 안전하고 내실 있게 이루어지고 있다.", type: "scale" },
+                { id: "9. (건강보건)", text: "보건교육이 학생들의 건강한 학교생활에 도움이 되고 있다.", type: "scale" },
+                { id: "10. (학생자치)", text: "학생자치활동이 활발하며 의견이 존중되고 있다.", type: "scale" },
+                { id: "11. (방과후학교)", text: "방과후학교가 사교육비 경감 및 특기 신장에 기여한다.", type: "scale" },
+                { id: "12. (독서교육)", text: "독서력 신장을 위한 활동들이 활발하다.", type: "scale" },
+                { id: "13. (진로상담)", text: "진로교육 및 상담 활동이 도움이 된다.", type: "scale" },
+                { id: "14. (인성교육)", text: "감사 엽서쓰기 등 인성교육이 도움이 된다.", type: "scale" },
+                { id: "15. (문화예술)", text: "문화예술 관련 활동 및 전시 등이 적절하게 운영된다.", type: "scale" },
+                { id: "16. (급식)", text: "위생적이고 안전한 급식 노력에 만족한다.", type: "scale" },
+                { id: "17. (학교문화)", text: "소통이 원활하고 편안하게 자녀 일을 의논할 수 있다.", type: "scale" },
+                { id: "18. (학교홍보)", text: "가정통신문 등을 통해 안내가 잘 되고 있다.", type: "scale" },
+
+                { type: "section", title: "Ⅱ. 2026학년도 교육계획 수립" },
+                { id: "1. 관심도", text: "자녀의 학교 활동에 대한 부모님의 관심도는?", type: "radio", options: ["① 매우 많다", "② 관심은 있으나 시간 부족", "③ 보통이다", "④ 별로 없다"] },
+                { id: "2. 중점분야", text: "학교 교육에서 가장 중점을 두어야 할 부분은?", type: "radio", options: ["① 교과교육", "② 생활/인성지도", "③ 특기적성", "④ 진로교육", "⑤ 독서교육", "⑥ 체력신장", "⑦ 문화예술", "⑧ 기타"] },
+                { id: "3. 토요방과후", text: "내년에 개설되길 바라는 '토요방과후학교' 프로그램은?", type: "text" },
+                { id: "4. 스포츠클럽", text: "내년 학교스포츠클럽에 추가되었으면 하는 종목은?", type: "text" },
+                { id: "5. 학력향상", text: "학력향상을 위해 학교에서 해주기를 바라는 점은?", type: "radio", options: ["① 수업 질 향상", "② 방과후 확대", "③ 도서관 개방 연장", "④ 관련 대회 추진", "⑤ 기타"] },
+                { id: "6. 학폭 대책", text: "학교폭력 근절을 위해 시급한 대책은?", type: "radio", options: ["① 유해 환경 정화", "② 순회 지도", "③ 체계적 인성 교육", "④ 엄벌 및 조치", "⑤ 상담 운영", "⑥ 스포츠 확대", "⑦ 상담 프로그램", "⑧ 기타"] },
+                { id: "7. 기본생활습관", text: "기본생활습관 형성에 가장 도움이 되는 프로그램은?", type: "radio", options: ["① 담임/교과교사 지도", "② 생활지도교사 지도", "③ 전문상담교사 지도", "④ 가정 연계 지도", "⑤ 기타"] },
+                { id: "8. 방과후 참여", text: "내년에도 방과후학교에 자녀를 참여시키겠습니까?", type: "radio", options: ["① 참여시키겠다", "② 참여시키지 않겠다"] },
+                { id: "8-1. 희망 프로그램", text: "(참여 시) 중점을 두기를 원하는 프로그램은?", type: "radio", options: ["① 교과 관련", "② 어학", "③ 자격증", "④ 특기적성", "⑤ 예체능", "⑥ 기타", "해당없음"] },
+                { id: "8-2. 미참여 이유", text: "(미참여 시) 그 이유는 무엇입니까?", type: "radio", options: ["① 학원 수강", "② 수강료 부담", "③ 학생 미희망", "④ 강사/내용 불신", "⑤ 원하는 반 없음", "⑥ 기타", "해당없음"] },
+                { id: "9. 학부모 교육", text: "참여하고픈 학부모 교육과정 프로그램은?", type: "text" },
+                { id: "10. 학부모 활동", text: "참여하기를 원하는 학부모 활동 분야는?", type: "radio", options: ["① 시험감독", "② 모니터 요원", "③ 학부모회/운영위", "④ 자원봉사", "⑤ 상담사", "⑥ 평생교육", "⑦ 기타"] },
+                { id: "11. 좋았던 행사", text: "올해 학부모 참여 행사 중 가장 좋았던 것은?", type: "text" },
+                { id: "12. 바라는 점", text: "우리 학교 교육활동에 대하여 바라는 점", type: "text" }
+            ]
+        };
+
+        function selectRole(role) {
+            currentRole = role;
+            document.getElementById('step-role').classList.add('hidden');
+            document.getElementById('step-form').classList.remove('hidden');
+            renderQuestions(role);
+        }
+
+        function renderQuestions(role) {
+            const container = document.getElementById('questions-area');
+            container.innerHTML = '';
+            
+            const titleMap = { teacher: "교사용", student: "학생용", parent: "보호자용" };
+            document.getElementById('form-title').textContent = `설문조사 (${titleMap[role]})`;
+
+            surveyData[role].forEach(q => {
+                let html = '';
+                // 중요: 질문의 ID와 텍스트를 합쳐서 key로 사용 (분석 시 컬럼명으로 활용됨)
+                const inputName = q.id === "section" ? "" : `${q.id} ${q.text}`;
+
+                if (q.type === 'section') {
+                    html = `<h3 class="text-xl font-bold text-blue-800 border-l-4 border-blue-600 pl-4 mt-12 mb-6">${q.title}</h3>`;
+                } else if (q.type === 'scale') {
+                    html = `
+                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                            <p class="font-bold text-gray-800 mb-4 text-lg">${q.id} ${q.text}</p>
+                            <div class="flex flex-col md:flex-row gap-2 justify-between">
+                                ${['매우 그렇다(5)', '대체로 그렇다(4)', '보통이다(3)', '그렇지 않다(2)', '전혀 아니다(1)'].map((label, idx) => {
+                                    const val = 5 - idx;
+                                    return `
+                                    <div class="flex-1">
+                                        <input type="radio" name="${inputName}" id="${inputName}_${val}" value="${val}" class="scale-radio hidden" required>
+                                        <label for="${inputName}_${val}" class="block text-center p-3 rounded-lg border border-gray-300 bg-white cursor-pointer hover:bg-gray-100 transition h-full flex items-center justify-center font-medium text-gray-600">
+                                            ${label}
+                                        </label>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'radio') {
+                    html = `
+                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                            <p class="font-bold text-gray-800 mb-4 text-lg">${q.id} ${q.text}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${q.options.map(opt => `
+                                    <label class="flex items-center p-4 rounded-lg border border-gray-200 bg-white cursor-pointer hover:bg-blue-50 transition">
+                                        <input type="radio" name="${inputName}" value="${opt}" class="w-5 h-5 text-blue-600" required>
+                                        <span class="ml-3 text-gray-700">${opt}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'text') {
+                    html = `
+                        <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                            <p class="font-bold text-gray-800 mb-4 text-lg">${q.id} ${q.text}</p>
+                            <textarea name="${inputName}" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none min-h-[100px]" placeholder="자유롭게 작성해주세요."></textarea>
+                        </div>
+                    `;
+                }
+                container.innerHTML += html;
+            });
+        }
+
+        function submitSurvey(e) {
+            e.preventDefault();
+            if(!confirm("제출하시겠습니까?")) return;
+
+            // 로딩 표시
+            document.getElementById('loading-overlay').classList.remove('hidden');
+
+            const formData = new FormData(e.target);
+            const data = { role: currentRole, timestamp: new Date().toLocaleString() };
+            
+            // 폼 데이터를 객체로 변환 (키 = 질문 전체 내용)
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                document.getElementById('loading-overlay').classList.add('hidden');
+                document.getElementById('step-form').classList.add('hidden');
+                document.getElementById('step-success').classList.remove('hidden');
+                window.scrollTo(0,0);
+            })
+            .catch(err => {
+                document.getElementById('loading-overlay').classList.add('hidden');
+                alert("오류가 발생했습니다. 다시 시도해주세요.");
+            });
+        }
+    </script>
+</body>
+</html>
